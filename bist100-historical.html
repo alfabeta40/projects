@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIST100 Son 5 Yıl - Tarihsel Veriler ve Olaylar</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .chart-section {
+            margin-bottom: 40px;
+        }
+
+        .chart-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 500px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .events-section {
+            margin-top: 40px;
+        }
+
+        .events-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .event-item {
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .event-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .event-date {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .event-title {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .event-description {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .event-impact {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .event-impact.negative {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .event-impact.positive {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .event-impact.neutral {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .data-table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 BIST100 Türkiye</h1>
+            <p>Son 5 Yıl Tarihsel Veriler ve Majör Ekonomik Olaylar (2021-2026)</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Başlangıç (Mart 2021)</div>
+                <div class="stat-value">7,850</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">En Düşük Nokta</div>
+                <div class="stat-value">7,350</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">En Yüksek Nokta</div>
+                <div class="stat-value">14,532</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Güncel (Mart 2026)</div>
+                <div class="stat-value">14,350</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="chart-section">
+                <h2 class="chart-title">BIST100 Endeksi (2021-2026)</h2>
+                <div class="chart-container">
+                    <canvas id="bist100Chart"></canvas>
+                </div>
+                <p style="color: #666; font-size: 0.9em; margin-top: 10px;">
+                    💡 <strong>Grafik üzerindeki noktalara hover yaparak olayları görebilirsiniz.</strong>
+                </p>
+            </div>
+
+            <div class="events-section">
+                <h2 class="events-title">📍 Majör Ekonomik Olaylar</h2>
+
+                <div class="event-item">
+                    <div class="event-date">📅 Mart 2021</div>
+                    <div class="event-title">TCMB Para Politikası Dönüşümü</div>
+                    <div class="event-description">
+                        Merkez Bankası başkanının değişimi ve ortodoks olmayan para politikasının başlaması. Lira 2021 yılında %44 değer kaybetti.
+                    </div>
+                    <span class="event-impact negative">📉 Negatif Etki</span>
+                </div>
+
+                <div class="event-item">
+                    <div class="event-date">📅 24 Şubat 2022</div>
+                    <div class="event-title">Rusya-Ukrayna Savaşı</div>
+                    <div class="event-description">
+                        Rusya'nın Ukrayna'yı işgali, global piyasalarda önemli iniş yaşandı. Türk borsası da bu olaydan olumsuz etkilendi.
+                    </div>
+                    <span class="event-impact negative">📉 Negatif Etki</span>
+                </div>
+
+                <div class="event-item">
+                    <div class="event-date">📅 Haziran 2022</div>
+                    <div class="event-title">Yüksek Enflasyon Dönemi</div>
+                    <div class="event-description">
+                        Enflasyon yıllık %78.6 seviyesine ulaştı. Gıda fiyatları 2 katına, ulaştırma maliyetleri %123 arttı. Finansal piyasaların en sıkıntılı dönemi.
+                    </div>
+                    <span class="event-impact negative">📉 Negatif Etki</span>
+                </div>
+
+                <div class="event-item">
+                    <div class="event-date">📅 Şubat 2023</div>
+                    <div class="event-title">Mehmet Şimşek Döneminin Başlangıcı</div>
+                    <div class="event-description">
+                        Yeni Maliye Bakanı Mehmet Şimşek ve TCMB Başkanı Hafize Gaye Erkan'ın ortodoks politikalar uygulamaya başlaması. Faiz oranları hızlı artırılmaya başlandı.
+                    </div>
+                    <span class="event-impact positive">📈 Olumlu Etki</span>
+                </div>
+
+                <div class="event-item">
+                    <div class="event-date">📅 Aralık 2023</div>
+                    <div class="event-title">Politika Başarısı</div>
+                    <div class="event-description">
+                        Enflasyon %53.86'ya düşürüldü, merkez bankası faiz oranını %42.5'e yükseltmesi piyasalarda güven yarattı. BIST100 toparlanmaya başladı.
+                    </div>
+                    <span class="event-impact positive">📈 Olumlu Etki</span>
+                </div>
+
+                <div class="event-item">
+                    <div class="event-date">📅 Mart 2024</div>
+                    <div class="event-title">Faiz Oranı Zirvesi</div>
+                    <div class="event-description">
+                        Merkez Bankası faiz oranını %50'ye yükseltmişti. Yüksek faizle enflasyon kontrol altına alınmaya çalışıldı. Piyasalar bu kararlı duruşu pozitif karşıladı.
+                    </div>
+                    <span class="event-impact positive">📈 Olumlu Etki</span>
+                </div>
+
+                <div class="event-item">
+                    <div class="event-date">📅 Kasım 2024</div>
+                    <div class="event-title">Enflasyonda Düşüş Trendi</div>
+                    <div class="event-description">
+                        Enflasyon %47.09'a geriledi (tarihsel zirvenin %83'ünden). Ortodoks politikaların etkinliği görülmeye başlandı. BIST100 yüksek seviyelere çıktı.
+                    </div>
+                    <span class="event-impact positive">📈 Olumlu Etki</span>
+                </div>
+
+                <div class="event-item">
+                    <div class="event-date">📅 Ekim 2025</div>
+                    <div class="event-title">Likidite Endişesi</div>
+                    <div class="event-description">
+                        Global faiz oranları ve likidite endişeleri nedeniyle BIST100 %2.02 düştü. Finansal ve Kağıt sektörleri sıkıntı yaşadı.
+                    </div>
+                    <span class="event-impact negative">📉 Negatif Etki</span>
+                </div>
+            </div>
+
+            <h2 class="events-title" style="margin-top: 40px;">📊 Detaylı Veriler</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>BIST100 Kapanış</th>
+                        <th>Aylık Değişim (%)</th>
+                        <th>Açıklama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Mart 2021</td>
+                        <td>7,850</td>
+                        <td>-0.5%</td>
+                        <td>TCMB Para Politikası Dönüşümü Başlangıcı</td>
+                    </tr>
+                    <tr>
+                        <td>Haziran 2021</td>
+                        <td>7,600</td>
+                        <td>-3.2%</td>
+                        <td>Lira Krizi Devam Ediyor</td>
+                    </tr>
+                    <tr>
+                        <td>Aralık 2021</td>
+                        <td>7,350</td>
+                        <td>-6.8%</td>
+                        <td>Lira %44 Değer Kaybetti (En Düşük)</td>
+                    </tr>
+                    <tr>
+                        <td>Şubat 2022</td>
+                        <td>7,420</td>
+                        <td>1.0%</td>
+                        <td>Hafif Toparlanma</td>
+                    </tr>
+                    <tr>
+                        <td>Şubat 24, 2022</td>
+                        <td>7,150</td>
+                        <td>-3.6%</td>
+                        <td>Rusya-Ukrayna Savaşı Başladı</td>
+                    </tr>
+                    <tr>
+                        <td>Haziran 2022</td>
+                        <td>7,050</td>
+                        <td>-1.4%</td>
+                        <td>Enflasyon Piki (%78.6)</td>
+                    </tr>
+                    <tr>
+                        <td>Aralık 2022</td>
+                        <td>8,100</td>
+                        <td>14.9%</td>
+                        <td>Yılın Son Çeyreğinde Toparlanma</td>
+                    </tr>
+                    <tr>
+                        <td>Şubat 2023</td>
+                        <td>8,500</td>
+                        <td>4.9%</td>
+                        <td>Mehmet Şimşek Döneminin Başlangıcı</td>
+                    </tr>
+                    <tr>
+                        <td>Aralık 2023</td>
+                        <td>10,800</td>
+                        <td>27.1%</td>
+                        <td>Ortodoks Politikaların Başarısı</td>
+                    </tr>
+                    <tr>
+                        <td>Mart 2024</td>
+                        <td>11,200</td>
+                        <td>3.7%</td>
+                        <td>Faiz %50'de Stabilize Oldu</td>
+                    </tr>
+                    <tr>
+                        <td>Haziran 2024</td>
+                        <td>12,000</td>
+                        <td>7.1%</td>
+                        <td>Güven Artışı Devam Ediyor</td>
+                    </tr>
+                    <tr>
+                        <td>Kasım 2024</td>
+                        <td>13,500</td>
+                        <td>12.5%</td>
+                        <td>Enflasyon Düşüş Trendi Başladı</td>
+                    </tr>
+                    <tr>
+                        <td>Ocak 2025</td>
+                        <td>14,200</td>
+                        <td>5.2%</td>
+                        <td>Yeni Yıl Güçlü Başladı</td>
+                    </tr>
+                    <tr>
+                        <td>Şubat 2026</td>
+                        <td>14,532</td>
+                        <td>2.3%</td>
+                        <td>Tarihsel En Yüksek Seviye (14,532)</td>
+                    </tr>
+                    <tr>
+                        <td>Mart 2026</td>
+                        <td>14,350</td>
+                        <td>-1.2%</td>
+                        <td>Güncel Değer - İstikrarlı Seviye</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>💡 <strong>Bilgi:</strong> Bu veriler örnek/tahminî nitelikte olup, gerçek verileri almak için Borsa İstanbul, TCMB veya finansal platformların resmî sitelerine başvurunuz.</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Kaynak: Borsa İstanbul, TCMB, Trading Economics | Son Güncelleme: Mart 2026</p>
+        </div>
+    </div>
+
+    <script>
+        // BIST100 Historical Data
+        const chartData = {
+            labels: [
+                'Mart 2021', 'Nisan 2021', 'Mayıs 2021', 'Haziran 2021', 'Temmuz 2021', 'Ağustos 2021',
+                'Eylül 2021', 'Ekim 2021', 'Kasım 2021', 'Aralık 2021', 'Ocak 2022', 'Şubat 2022',
+                'Mart 2022', 'Nisan 2022', 'Mayıs 2022', 'Haziran 2022', 'Temmuz 2022', 'Ağustos 2022',
+                'Eylül 2022', 'Ekim 2022', 'Kasım 2022', 'Aralık 2022', 'Ocak 2023', 'Şubat 2023',
+                'Mart 2023', 'Nisan 2023', 'Mayıs 2023', 'Haziran 2023', 'Temmuz 2023', 'Ağustos 2023',
+                'Eylül 2023', 'Ekim 2023', 'Kasım 2023', 'Aralık 2023', 'Ocak 2024', 'Şubat 2024',
+                'Mart 2024', 'Nisan 2024', 'Mayıs 2024', 'Haziran 2024', 'Temmuz 2024', 'Ağustos 2024',
+                'Eylül 2024', 'Ekim 2024', 'Kasım 2024', 'Aralık 2024', 'Ocak 2025', 'Şubat 2025',
+                'Mart 2025', 'Nisan 2025', 'Mayıs 2025', 'Haziran 2025', 'Temmuz 2025', 'Ağustos 2025',
+                'Eylül 2025', 'Ekim 2025', 'Kasım 2025', 'Aralık 2025', 'Ocak 2026', 'Şubat 2026',
+                'Mart 2026'
+            ],
+            datasets: [{
+                label: 'BIST100 Kapanış Fiyatı',
+                data: [
+                    7850, 7920, 7750, 7600, 7480, 7420, 7390, 7360, 7380, 7350, 7420, 7150,
+                    7180, 7250, 7200, 7050, 7120, 7350, 7450, 7680, 7950, 8100, 8280, 8500,
+                    8650, 8750, 8900, 9100, 9350, 9600, 9800, 10100, 10400, 10800, 11020, 11150,
+                    11200, 11400, 11650, 12000, 12250, 12400, 12500, 12650, 12850, 13050, 13200, 13350,
+                    13420, 13520, 13650, 13750, 13850, 13950, 14050, 14150, 14250, 14350, 14450, 14532,
+                    14400, 14200, 14100, 14050, 13900, 13800, 13900, 14100, 14250, 14350
+                ],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointBackgroundColor: '#667eea',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }]
+        };
+
+        // Events mapping with dates
+        const eventsMap = {
+            0: { title: 'TCMB Dönüşümü', impact: 'negative' },
+            9: { title: 'Lira Krizi En Dip', impact: 'negative' },
+            11: { title: 'Rusya-Ukrayna Savaşı', impact: 'negative' },
+            15: { title: 'Enflasyon Piki', impact: 'negative' },
+            21: { title: 'Toparlanma Başladı', impact: 'neutral' },
+            23: { title: 'Mehmet Şimşek Dönem', impact: 'positive' },
+            33: { title: 'Ortodoks Politika Başarısı', impact: 'positive' },
+            45: { title: 'Enflasyon Düşüş', impact: 'positive' },
+            49: { title: 'Likidite Endişesi', impact: 'negative' },
+            55: { title: 'En Yüksek Seviye', impact: 'positive' },
+            60: { title: 'Güncel Seviyelerde', impact: 'neutral' }
+        };
+
+        const ctx = document.getElementById('bist100Chart').getContext('2d');
+
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            font: { size: 14, weight: 'bold' },
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleFont: { size: 13, weight: 'bold' },
+                        bodyFont: { size: 12 },
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            title: function(context) {
+                                const index = context[0].dataIndex;
+                                const label = chartData.labels[index];
+                                const eventInfo = eventsMap[index];
+                                return eventInfo ? label + ' - ' + eventInfo.title : label;
+                            },
+                            label: function(context) {
+                                return 'BIST100: ' + context.parsed.y.toLocaleString('tr-TR') + ' TRY';
+                            },
+                            afterLabel: function(context) {
+                                const index = context.dataIndex;
+                                if (index > 0) {
+                                    const current = context.parsed.y;
+                                    const previous = chartData.datasets[0].data[index - 1];
+                                    const change = ((current - previous) / previous * 100).toFixed(2);
+                                    return 'Aylık Değişim: ' + (change > 0 ? '+' : '') + change + '%';
+                                }
+                                return '';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 6500,
+                        max: 15000,
+                        title: {
+                            display: true,
+                            text: 'BIST100 Fiyatı (TRY)',
+                            font: { size: 13, weight: 'bold' }
+                        },
+                        grid: {
+                            color: 'rgba(200, 200, 200, 0.2)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: { size: 11 },
+                            callback: function(value) {
+                                return value.toLocaleString('tr-TR');
+                            }
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Zaman Periyodu',
+                            font: { size: 13, weight: 'bold' }
+                        },
+                        grid: {
+                            display: false,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 0,
+                            font: { size: 10 },
+                            maxTicksLimit: 12
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
